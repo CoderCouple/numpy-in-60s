@@ -1,17 +1,19 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────
-#  render_numpy60.sh — render NumPy in 60s episodes
+#  render_aiintuition.sh — render AI with Intuition episodes
 #  Always renders BOTH 16:9 (landscape) and 9:16 (portrait/shorts)
 #
 #  Usage:
-#    bash render_numpy60.sh                # all episodes, 1080p
-#    bash render_numpy60.sh ql             # all episodes, 480p
-#    bash render_numpy60.sh qh 1           # episode 1 only, 1080p
-#    bash render_numpy60.sh qm 1 3 5       # episodes 1,3,5 at 720p
+#    bash aiintuition/render_aiintuition.sh                # all episodes, 1080p
+#    bash aiintuition/render_aiintuition.sh ql             # all episodes, 480p
+#    bash aiintuition/render_aiintuition.sh qh 1           # episode 1 only, 1080p
+#    bash aiintuition/render_aiintuition.sh qm 1 3 5       # episodes 1,3,5 at 720p
 # ─────────────────────────────────────────────────────────────
 
 set -e
-cd "$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+cd "$PROJECT_ROOT"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 info()    { echo -e "${GREEN}[+]${NC} $1"; }
@@ -34,12 +36,12 @@ export PYTHONPATH="$(pwd):$PYTHONPATH"
 
 # Collect episodes to render
 if [ $# -eq 0 ]; then
-    FILES=(numpy60/ep*.py)
+    FILES=(aiintuition/ep*.py)
 else
     FILES=()
     for num in "$@"; do
         padded=$(printf "%02d" "$num")
-        match=(numpy60/ep${padded}_*.py)
+        match=(aiintuition/ep${padded}_*.py)
         if [ -f "${match[0]}" ]; then
             FILES+=("${match[0]}")
         else
@@ -60,27 +62,27 @@ for f in "${FILES[@]}"; do
     # ── 16:9 (landscape) ──
     info "[$scene] Rendering 16:9 (landscape)..."
     manim "-$QUALITY" "$f" "$scene" \
-        --media_dir ./media/landscape \
+        --media_dir ./aiintuition/media/landscape \
         --resolution 1920,1080
 
     # ── 9:16 (portrait / shorts) ──
     info "[$scene] Rendering 9:16 (portrait)..."
     manim "-$QUALITY" "$f" "$scene" \
-        --media_dir ./media/portrait \
+        --media_dir ./aiintuition/media/portrait \
         --resolution 1080,1920
 done
 
 section "Done! Output files:"
 echo ""
 echo -e "${YELLOW}16:9 Landscape:${NC}"
-find ./media/landscape/videos -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | sort | while read -r vid; do
+find ./aiintuition/media/landscape/videos -name "*.mp4" -not -path "*/partial_movie_files/*" 2>/dev/null | sort | while read -r vid; do
     dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$vid" 2>/dev/null || echo "?")
     info "  $vid  (${dur}s)"
 done
 
 echo ""
 echo -e "${YELLOW}9:16 Portrait:${NC}"
-find ./media/portrait/videos -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | sort | while read -r vid; do
+find ./aiintuition/media/portrait/videos -name "*.mp4" -not -path "*/partial_movie_files/*" 2>/dev/null | sort | while read -r vid; do
     dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$vid" 2>/dev/null || echo "?")
     info "  $vid  (${dur}s)"
 done

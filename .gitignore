@@ -1,5 +1,5 @@
-# Media outputs
-media/
+# Media outputs (project-specific)
+*/media/
 *.mp4
 
 # Environment
@@ -11,5 +11,4 @@ __pycache__/
 .DS_Store
 
 # Manim cache
-media/
 voiceover/
