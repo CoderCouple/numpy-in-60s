@@ -1,0 +1,15 @@
+# Media outputs
+media/
+*.mp4
+
+# Environment
+.env
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Manim cache
+media/
+voiceover/
